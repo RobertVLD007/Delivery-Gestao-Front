@@ -1,0 +1,61 @@
+<div class="min-h-screen bg-gray-100 p-4 font-sans">
+  <header class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Expedição Liverpool</h1>
+    <p class="text-gray-500 text-sm">Selecione o pedido que irá entregar</p>
+  </header>
+
+  <div class="flex flex-col gap-4">
+    
+    @for (pedido of pedidoService.pedidos$ | async; track $index)
+    {
+
+    <div class="bg-white p-5 rounded-xl shadow-md border-l-4 transition-all"
+      [ngClass]="{'border-orange-500': !pedido.lockedByAttendant, 'border-gray-400 opacity-60': pedido.lockedByAttendant}">
+
+      <div class="flex justify-between items-start mb-2">
+        <span class="font-black text-xl text-gray-800">{{ pedido.shortCode }}</span>
+
+        @if (pedido.lockedByAttendant)
+        {
+        <ng-container>
+          <span class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded font-bold">
+            🔒 BLOQUEADO
+          </span>
+        </ng-container>
+        }
+
+
+      </div>
+
+      <h2 class="font-bold text-lg text-gray-700">{{ pedido.bairro }}</h2>
+      <p class="text-sm text-gray-500 mb-4">{{ pedido.enderecoCompleto }}</p>
+
+      <div>
+        @if (pedido.motoboy)
+        {
+        <p class="text-sm font-bold text-green-600">✅ Assumido por: {{ pedido.motoboy.nome }}</p>
+        }
+        @else
+        {
+        <p class="text-sm font-bold text-red-600">❌ Não assumido</p>
+        }
+      </div>
+
+
+
+      <ng-template #semMotoboy>
+        @if (!pedido.lockedByAttendant)
+        {
+        <button (click)="assumirPedido(pedido.id, 1)"
+          class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-lg active:scale-95 transition-transform">
+          ASSUMIR ENTREGA
+        </button>
+        }
+      </ng-template>
+
+    </div>
+
+    }
+
+  </div>
+</div>
